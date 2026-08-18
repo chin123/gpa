@@ -53,6 +53,17 @@ def get_semesters(df):
     return semesters
 
 
+def get_data_semesters(df):
+    # Get the semesters which the data is taken from
+    data_semesters = []
+    for i in sorted(df["YearTerm"].unique()):
+        data_semesters.append(
+            SEM_FULL_FORM[i.split("-")[1]] + " " + i.split("-")[0]
+        )
+
+    return data_semesters
+
+
 def validate_course(course):
     if len(course) != 2:
         return False, "Invalid format. Must be of the form SUBJECT COURSENUM"
@@ -333,6 +344,7 @@ def home():
     avg_gpa_total, _ = get_avg_gpa(course_stats)
     prof_stats = get_prof_stats(course_stats)
     semester_msg = get_semester_msg(semester)
+    data_semesters = get_data_semesters(course_stats)
     pic_hash, base64_img = gen_plot(course_stats[grades].sum(), {"kind": "bar", "figsize": (7,5)})
     perc = get_perc(course_stats)
 
@@ -352,6 +364,7 @@ def home():
                 "course": course_full,
                 "course_explorer": course_link,
                 "satisfies": filters_satisfied,
+                "data_semesters": data_semesters,
                 "img": base64_img.decode("utf-8"),
                 "prof_stats": prof_stats,
             }
@@ -366,6 +379,7 @@ def home():
         semesters=semesters_copy,
         course=course_full,
         semester=semester_msg,
+        data_semesters=data_semesters,
         prevcourse=prevcourse,
         course_explorer=course_link,
         filters=FILTERS_copy,
